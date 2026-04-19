@@ -1,0 +1,120 @@
+version: "3.9"
+
+networks:
+  taxiswap_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: ntabolele_postgres
+    restart: unless-stopped
+    networks:
+      - taxiswap_network
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: taxiswap
+      POSTGRES_USER: taxiswap_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taxiswap_user -d taxiswap"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: ntabolele_redis
+    restart: unless-stopped
+    networks:
+      - taxiswap_network
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ntabolele_backend
+    restart: unless-stopped
+    networks:
+      - taxiswap_network
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://taxiswap_user:${DB_PASSWORD}@postgres:5432/taxiswap
+      REDIS_URL: redis://redis:6379
+      SECRET_KEY: ${SECRET_KEY}
+      ACCESS_TOKEN_EXPIRE_MINUTES: 30
+      REFRESH_TOKEN_EXPIRE_DAYS: 30
+      MPESA_API_KEY: ${MPESA_API_KEY}
+      MPESA_PUBLIC_KEY: ${MPESA_PUBLIC_KEY}
+      MPESA_BASE_URL: ${MPESA_BASE_URL:-https://openapi.m-pesa.com/sandbox}
+      ECOCASH_API_KEY: ${ECOCASH_API_KEY}
+      ECOCASH_BASE_URL: ${ECOCASH_BASE_URL:-https://api.ecocash.co.ls/sandbox}
+      C_PAY_API_KEY: ${C_PAY_API_KEY}
+      C_PAY_BASE_URL: ${C_PAY_BASE_URL:-https://api.cpay.co.ls/sandbox}
+      PLATFORM_FEE_PCT: 20
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+    volumes:
+      - ./backend:/app
+    command: >
+      sh -c "
+        alembic upgrade head &&
+        uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app
+      "
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ntabolele_frontend
+    restart: unless-stopped
+    networks:
+      - taxiswap_network
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+      VITE_WS_URL: ${VITE_WS_URL:-ws://localhost:8000/ws}
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev
+
+  nginx:
+    image: nginx:alpine
+    container_name: ntabolele_nginx
+    restart: unless-stopped
+    networks:
+      - taxiswap_network
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend
+      - frontend

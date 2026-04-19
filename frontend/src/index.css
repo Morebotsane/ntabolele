@@ -1,0 +1,140 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ntb-navy:   #00366b;
+  --ntb-green:  #009A44;
+  --ntb-white:  #ffffff;
+  --ntb-grey:   #f4f6f9;
+  --ntb-grey2:  #e2e8f0;
+  --ntb-text:   #1a2332;
+  --ntb-muted:  #64748b;
+  --ntb-danger: #e53e3e;
+  --ntb-warn:   #ed8936;
+  --ntb-radius: 10px;
+  --ntb-shadow: 0 2px 12px rgba(0,0,0,0.10);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--ntb-grey);
+  color: var(--ntb-text);
+  min-height: 100vh;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+input, select, textarea {
+  font-family: inherit;
+}
+
+/* Utilities */
+.card {
+  background: var(--ntb-white);
+  border-radius: var(--ntb-radius);
+  box-shadow: var(--ntb-shadow);
+  padding: 1.5rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.4rem;
+  border-radius: 8px;
+  border: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: opacity 0.15s, transform 0.1s;
+}
+
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn:not(:disabled):active { transform: scale(0.97); }
+
+.btn-primary   { background: var(--ntb-navy);  color: #fff; }
+.btn-green     { background: var(--ntb-green); color: #fff; }
+.btn-danger    { background: var(--ntb-danger); color: #fff; }
+.btn-outline   { background: transparent; border: 2px solid var(--ntb-navy); color: var(--ntb-navy); }
+.btn-ghost     { background: var(--ntb-grey2); color: var(--ntb-text); }
+
+.btn-primary:not(:disabled):hover   { opacity: 0.88; }
+.btn-green:not(:disabled):hover     { opacity: 0.88; }
+.btn-danger:not(:disabled):hover    { opacity: 0.88; }
+.btn-outline:not(:disabled):hover   { background: var(--ntb-grey); }
+
+.form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+.form-group label { font-size: 0.85rem; font-weight: 600; color: var(--ntb-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+.input {
+  padding: 0.65rem 0.9rem;
+  border: 1.5px solid var(--ntb-grey2);
+  border-radius: 8px;
+  font-size: 1rem;
+  background: var(--ntb-white);
+  color: var(--ntb-text);
+  transition: border-color 0.15s;
+}
+.input:focus { outline: none; border-color: var(--ntb-navy); }
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.badge-pending   { background: #fef3c7; color: #92400e; }
+.badge-matched   { background: #dbeafe; color: #1e40af; }
+.badge-active    { background: #d1fae5; color: #065f46; }
+.badge-completed { background: #f0fdf4; color: #166534; }
+.badge-cancelled { background: #fee2e2; color: #991b1b; }
+.badge-available { background: #d1fae5; color: #065f46; }
+.badge-offline   { background: var(--ntb-grey2); color: var(--ntb-muted); }
+
+.error-box {
+  background: #fee2e2;
+  color: var(--ntb-danger);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+}
+
+.spinner {
+  width: 24px; height: 24px;
+  border: 3px solid var(--ntb-grey2);
+  border-top-color: var(--ntb-navy);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.gap-1 { gap: 0.25rem; }
+.gap-2 { gap: 0.5rem; }
+.gap-3 { gap: 0.75rem; }
+.gap-4 { gap: 1rem; }
+.gap-6 { gap: 1.5rem; }
+.mt-2 { margin-top: 0.5rem; }
+.mt-4 { margin-top: 1rem; }
+.mt-6 { margin-top: 1.5rem; }
+.w-full { width: 100%; }
+.text-sm { font-size: 0.875rem; }
+.text-lg { font-size: 1.125rem; }
+.text-xl { font-size: 1.25rem; }
+.text-2xl { font-size: 1.5rem; }
+.font-bold { font-weight: 700; }
+.font-semibold { font-weight: 600; }
+.text-muted { color: var(--ntb-muted); }
+.text-danger { color: var(--ntb-danger); }
+.text-green { color: var(--ntb-green); }
+.text-navy { color: var(--ntb-navy); }

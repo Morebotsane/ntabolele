@@ -1,0 +1,47 @@
+# Environment
+.env
+.env.local
+.env.production
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+.cache/
+
+# Docker volumes (local mounts)
+postgres_data/
+redis_data/
+
+# IDE
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Alembic
+# Keep alembic/versions but not generated files
+alembic/versions/*.pyc
+
+# Certificates / secrets
+*.pem
+*.key
+*.crt
+secrets/
